@@ -15,8 +15,9 @@ import { fetchCountries } from '@/services/attributes.service';
 // support operation, not a form field.
 export const IDENTITY = [
   { id: 'email', readOnly: true },
-  { id: 'firstName' },
-  { id: 'lastName' },
+  // verified with the KYC documents: read-only once the KYC is approved
+  { id: 'firstName', kycLocked: true },
+  { id: 'lastName', kycLocked: true },
   { id: 'phone' },
 ];
 
@@ -44,8 +45,9 @@ export const fromProfile = (profile = {}) => ({
 });
 
 export const toProfilePayload = (values = {}) => ({
-  name: values.firstName,
-  surname: values.lastName,
+  // verified fields are left out after the KYC (the server keeps them)
+  name: values.countryLocked ? undefined : values.firstName,
+  surname: values.countryLocked ? undefined : values.lastName,
   phone: values.phone,
   // the id as a string; left out when none is picked (the server keeps what it has)
   country: values.country && !values.countryLocked ? String(values.country) : undefined,
@@ -148,22 +150,28 @@ const CountryField = ({ field, value, locked, onChange, t }) => {
   );
 };
 
-const Field = ({ field, value, onChange, t }) => (
-  <div className="flex items-center gap-3 px-3.5 py-2">
-    <label htmlFor={`profile-${field.id}`} className="text-[13px] text-content-muted flex-shrink-0">
-      {t(`profile.fields.${field.id}`)}
-    </label>
-    <input
-      id={`profile-${field.id}`}
-      value={value}
-      readOnly={field.readOnly}
-      onChange={(e) => onChange(field.id, e.target.value)}
-      className={`flex-1 min-w-0 bg-transparent text-right text-[14px] text-content focus:outline-none ${
-        field.readOnly ? 'text-content-muted cursor-not-allowed' : ''
-      }`}
-    />
-  </div>
-);
+const Field = ({ field, value, verified, onChange, t }) => {
+  const readOnly = field.readOnly || verified;
+  return (
+    <div className="flex items-center gap-3 px-3.5 py-2">
+      <label htmlFor={`profile-${field.id}`} className="text-[13px] text-content-muted flex-shrink-0">
+        {t(`profile.fields.${field.id}`)}
+      </label>
+      <input
+        id={`profile-${field.id}`}
+        value={value}
+        readOnly={readOnly}
+        onChange={(e) => onChange(field.id, e.target.value)}
+        className={`flex-1 min-w-0 bg-transparent text-right text-[14px] text-content focus:outline-none ${
+          readOnly ? 'text-content-muted cursor-not-allowed' : ''
+        }`}
+      />
+      {verified && (
+        <BadgeCheck className="w-4 h-4 text-gain flex-shrink-0" aria-label={t('profile.countryVerified', 'Verified with your documents')} />
+      )}
+    </div>
+  );
+};
 
 export const ProfileFields = ({ values, onChange }) => {
   const { t } = useTranslation();
@@ -171,7 +179,7 @@ export const ProfileFields = ({ values, onChange }) => {
     f.type === 'country' ? (
       <CountryField key={f.id} field={f} value={values[f.id]} locked={values.countryLocked} onChange={onChange} t={t} />
     ) : (
-      <Field key={f.id} field={f} value={values[f.id]} onChange={onChange} t={t} />
+      <Field key={f.id} field={f} value={values[f.id]} verified={!!(f.kycLocked && values.countryLocked)} onChange={onChange} t={t} />
     );
 
   return (
