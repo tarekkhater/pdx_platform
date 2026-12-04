@@ -77,6 +77,8 @@ export const toProfile = (data = {}) => ({
   ...toUser(data),
   phone: data.phone ?? '',
   country: data.country ?? '',
+  // verified with an approved KYC: read-only from then on
+  countryLocked: bool(data.kyc_approved),
   currency: data.currency ?? '',
   postal: data.postal ?? '',
   address: data.address ?? '',

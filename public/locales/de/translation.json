@@ -47,6 +47,8 @@
     "logOut": "Abmelden"
   },
   "profile": {
+    "countryVerified": "Mit Ihren Dokumenten verifiziert",
+    "selectCountry": "Land auswählen",
     "title": "Profil",
     "personalInfo": "Persönliche Daten",
     "security": "Sicherheit",

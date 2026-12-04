@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, User, Lock, ChevronRight } from 'lucide-react';
+import { Camera, User, Lock, ChevronRight, ChevronDown, BadgeCheck } from 'lucide-react';
+import { fetchCountries } from '@/services/attributes.service';
 
 // Shared by the /profile page and Settings → My Profile. They used to be two
 // separate copies, which is how they ended up looking nothing alike.
@@ -19,7 +20,8 @@ export const IDENTITY = [
   { id: 'phone' },
 ];
 
-export const LOCATION = [{ id: 'country' }, { id: 'city' }, { id: 'address' }, { id: 'postalCode' }];
+// the server keeps the country as its id (countries table): the form picks it by name
+export const LOCATION = [{ id: 'country', type: 'country' }, { id: 'city' }, { id: 'address' }, { id: 'postalCode' }];
 
 export const ALL_FIELDS = [...IDENTITY, ...LOCATION];
 
@@ -34,7 +36,8 @@ export const fromProfile = (profile = {}) => ({
   firstName: profile.name ?? '',
   lastName: profile.surname ?? '',
   phone: profile.phone ?? '',
-  country: profile.country ?? '',
+  country: profile.country && String(profile.country) !== '0' ? String(profile.country) : '',
+  countryLocked: !!profile.countryLocked,
   city: profile.city ?? '',
   address: profile.address ?? '',
   postalCode: profile.postal ?? '',
@@ -44,7 +47,8 @@ export const toProfilePayload = (values = {}) => ({
   name: values.firstName,
   surname: values.lastName,
   phone: values.phone,
-  country: values.country,
+  // the id as a string; left out when none is picked (the server keeps what it has)
+  country: values.country && !values.countryLocked ? String(values.country) : undefined,
   address: values.address,
   permanent_address: values.address,
   postal: values.postalCode,
@@ -83,6 +87,67 @@ export const ProfileHeader = ({ photo, onPickPhoto, name, email }) => {
 // Label left, value right. Stacking them doubled the height of every row, and
 // the input needs no box of its own — the card and its dividers already group
 // them.
+// countries come from the server once per visit
+let countriesCache = null;
+const useCountries = () => {
+  const [list, setList] = useState(countriesCache || []);
+  useEffect(() => {
+    if (countriesCache) return undefined;
+    let live = true;
+    fetchCountries().then((result) => {
+      if (!result.ok || !live) return;
+      countriesCache = result.countries.filter((c) => c.name).sort((a, b) => a.name.localeCompare(b.name));
+      setList(countriesCache);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return list;
+};
+
+const CountryField = ({ field, value, locked, onChange, t }) => {
+  const countries = useCountries();
+  if (locked) {
+    // verified with the KYC documents: shown, not editable
+    const name = countries.find((c) => String(c.id) === String(value))?.name || '…';
+    return (
+      <div className="flex items-center gap-3 px-3.5 py-2">
+        <span className="text-[13px] text-content-muted flex-shrink-0">{t(`profile.fields.${field.id}`)}</span>
+        <span className="flex-1 min-w-0 flex items-center justify-end gap-1.5 text-[14px] text-content-muted" title={t('profile.countryVerified', 'Verified with your documents')}>
+          {name}
+          <BadgeCheck className="w-4 h-4 text-gain flex-shrink-0" />
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-center gap-3 px-3.5 py-2">
+      <label htmlFor={`profile-${field.id}`} className="text-[13px] text-content-muted flex-shrink-0">
+        {t(`profile.fields.${field.id}`)}
+      </label>
+      <div className="relative flex-1 min-w-0 flex items-center justify-end">
+        <select
+          id={`profile-${field.id}`}
+          value={value || ''}
+          onChange={(e) => onChange(field.id, e.target.value)}
+          className="w-full appearance-none bg-transparent text-right text-[14px] text-content focus:outline-none pr-5 cursor-pointer"
+        >
+          <option value="" disabled className="bg-surface-raised">
+            {countries.length ? t('profile.selectCountry', '—') : '…'}
+          </option>
+          {countries.map((c) => (
+            <option key={c.id} value={String(c.id)} className="bg-surface-raised">
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-0 w-3.5 h-3.5 text-content-faint" />
+      </div>
+    </div>
+  );
+};
+
 const Field = ({ field, value, onChange, t }) => (
   <div className="flex items-center gap-3 px-3.5 py-2">
     <label htmlFor={`profile-${field.id}`} className="text-[13px] text-content-muted flex-shrink-0">
@@ -102,9 +167,12 @@ const Field = ({ field, value, onChange, t }) => (
 
 export const ProfileFields = ({ values, onChange }) => {
   const { t } = useTranslation();
-  const render = (f) => (
-    <Field key={f.id} field={f} value={values[f.id]} onChange={onChange} t={t} />
-  );
+  const render = (f) =>
+    f.type === 'country' ? (
+      <CountryField key={f.id} field={f} value={values[f.id]} locked={values.countryLocked} onChange={onChange} t={t} />
+    ) : (
+      <Field key={f.id} field={f} value={values[f.id]} onChange={onChange} t={t} />
+    );
 
   return (
     <div>

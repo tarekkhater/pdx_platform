@@ -47,6 +47,8 @@
     "logOut": "Odhlásit se"
   },
   "profile": {
+    "countryVerified": "Ověřeno podle vašich dokladů",
+    "selectCountry": "Vyberte zemi",
     "title": "Profil",
     "personalInfo": "Osobní údaje",
     "security": "Zabezpečení",

@@ -51,6 +51,8 @@
     "aiTradingFailed": "Could not update AI trading"
   },
   "profile": {
+    "countryVerified": "Verified with your documents",
+    "selectCountry": "Select country",
     "title": "Profile",
     "personalInfo": "Personal Information",
     "security": "Security",
