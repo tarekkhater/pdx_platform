@@ -114,7 +114,8 @@
   "documents": {
     "tabs": {
       "agreements": "Smlouvy",
-      "additional": "Další"
+      "additional": "Další",
+      "request": "Žádost"
     },
     "pendingBanner_one": "{{count}} dokument čeká na vaši akci.",
     "pendingBanner_few": "{{count}} dokumenty čekají na vaši akci.",

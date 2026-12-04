@@ -114,7 +114,8 @@
   "documents": {
     "tabs": {
       "agreements": "Szerződések",
-      "additional": "További"
+      "additional": "További",
+      "request": "Kérelem"
     },
     "pendingBanner_one": "{{count}} dokumentum vár intézkedésre.",
     "pendingBanner_other": "{{count}} dokumentum vár intézkedésre.",

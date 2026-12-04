@@ -6,7 +6,8 @@ import { BRAND } from '@/config/brand';
 const locales = ['en', 'hu', 'cs', 'de'];
 
 const loadLocaleData = async (locale) => {
-  const response = await fetch(`/locales/${locale}/translation.json`);
+  // no-cache: the browser checks for a newer file, so a deploy's new labels never show as raw keys
+  const response = await fetch(`/locales/${locale}/translation.json`, { cache: 'no-cache' });
   if (!response.ok) {
     throw new Error(`Failed to load ${locale} translation.`);
   }

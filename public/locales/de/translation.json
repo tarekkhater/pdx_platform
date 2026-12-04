@@ -114,7 +114,8 @@
   "documents": {
     "tabs": {
       "agreements": "Verträge",
-      "additional": "Weitere"
+      "additional": "Weitere",
+      "request": "Anfrage"
     },
     "pendingBanner_one": "{{count}} Dokument erfordert Ihre Aktion.",
     "pendingBanner_other": "{{count}} Dokumente erfordern Ihre Aktion.",
