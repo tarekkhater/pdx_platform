@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText, ChevronRight } from 'lucide-react';
 import SubSheet from './SubSheet';
-import { LEGAL_DOCUMENTS, COMPANY } from '@/data/legalContent';
+import { useLegalContent } from '@/hooks/use-legal-content';
 
 const toParagraphs = (body) => (Array.isArray(body) ? body : [body]);
 
 const LegalPanel = ({ isOpen, onBack }) => {
   const { t } = useTranslation();
   const [openDoc, setOpenDoc] = useState(null);
+  // edited in the CRM (Backend Settings > Legal and documents)
+  const { legal: LEGAL_DOCUMENTS, company: COMPANY } = useLegalContent();
   const doc = LEGAL_DOCUMENTS.find((d) => d.id === openDoc);
 
   return (

@@ -2,15 +2,17 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone, Globe, AlertTriangle } from 'lucide-react';
 import SubSheet from './SubSheet';
-import { ABOUT, COMPANY } from '@/data/legalContent';
+import { useLegalContent } from '@/hooks/use-legal-content';
 import BrandMark from '@/components/BrandMark';
 
 const AboutPanel = ({ isOpen, onBack }) => {
   const { t } = useTranslation();
+  // edited in the CRM (Backend Settings > Legal and documents)
+  const { about: ABOUT, company: COMPANY } = useLegalContent();
 
   const contacts = [
     { icon: Mail, value: COMPANY.email, href: `mailto:${COMPANY.email}` },
-    { icon: Phone, value: COMPANY.phone, href: `tel:${COMPANY.phone.replace(/\s/g, '')}` },
+    { icon: Phone, value: COMPANY.phone, href: `tel:${String(COMPANY.phone || '').replace(/\s/g, '')}` },
     { icon: Globe, value: COMPANY.website, href: COMPANY.websiteUrl },
   ];
 

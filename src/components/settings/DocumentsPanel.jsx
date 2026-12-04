@@ -5,21 +5,12 @@ import { FileSignature, FileCheck2, Clock, Inbox, ChevronRight, TrendingUp, Land
 import { toast } from '@/components/ui/use-toast';
 import SubSheet from './SubSheet';
 import DocumentViewer from './DocumentViewer';
-import {
-  AGREEMENTS,
-  ADDITIONAL_DOCUMENTS,
-  DOC_KINDS,
-  legalContentFor,
-  readSubmissions,
-  writeSubmissions,
-} from '@/data/clientDocuments';
+import { DOC_KINDS, readSubmissions, writeSubmissions } from '@/data/clientDocuments';
+import { useLegalContent, legalContentIn } from '@/hooks/use-legal-content';
 import { useAuth } from '@/context/AuthContext';
 import { signClientAgreement, reviewRiskAcknowledgement } from '@/services/profile.service';
 
-const TABS = [
-  { id: 'agreements', docs: AGREEMENTS },
-  { id: 'additional', docs: ADDITIONAL_DOCUMENTS },
-];
+const TABS = [{ id: 'agreements' }, { id: 'additional' }];
 
 const KIND_ICON = {
   [DOC_KINDS.SIGN]: FileSignature,
@@ -66,6 +57,9 @@ const DocumentsPanel = ({ isOpen, onBack, accountName = 'Antimgreen' }) => {
   const [tab, setTab] = useState('agreements');
   const [submissions, setSubmissions] = useState(readSubmissions);
   const [openDoc, setOpenDoc] = useState(null);
+  // the text is edited in the CRM (Backend Settings > Legal and documents)
+  const legalContent = useLegalContent();
+  const { agreements: AGREEMENTS, additional: ADDITIONAL_DOCUMENTS } = legalContent;
 
   useEffect(() => {
     writeSubmissions(submissions);
@@ -88,13 +82,13 @@ const DocumentsPanel = ({ isOpen, onBack, accountName = 'Antimgreen' }) => {
     return submissions[doc.id]?.status || 'pending';
   };
 
-  const docs = TABS.find((x) => x.id === tab).docs;
+  const docs = tab === 'additional' ? ADDITIONAL_DOCUMENTS : AGREEMENTS;
   const outstanding = [...AGREEMENTS, ...ADDITIONAL_DOCUMENTS].filter((d) => statusOf(d) === 'pending').length;
 
   const open = (doc) => {
     const legal = legalOf(doc);
     if (legal) {
-      setOpenDoc(toViewerDoc(legal, legalContentFor(legal.key) || doc));
+      setOpenDoc(toViewerDoc(legal, legalContentIn(legalContent, legal.key) || doc));
       return;
     }
     setOpenDoc(doc);
