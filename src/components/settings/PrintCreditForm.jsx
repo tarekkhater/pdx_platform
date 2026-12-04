@@ -14,7 +14,7 @@ const STATUS_COPY = {
   },
   approved: {
     title: 'Request Approved',
-    message: 'Your request has been approved.',
+    message: 'Your request has been approved. You can submit a new one.',
   },
   rejected: {
     title: 'Request Rejected',
@@ -150,7 +150,8 @@ const PrintCreditForm = ({ active = true }) => {
         writeCached(user?.id, result.request);
         setRequest(result.request);
         setMode((current) => {
-          if (current === 'form' && editingRef.current && result.request.status === 'rejected') return current;
+          // a finished request (approved or rejected): the client may be filling in the next one
+          if (current === 'form' && editingRef.current && result.request.status !== 'pending') return current;
           editingRef.current = false;
           return 'status';
         });
@@ -290,7 +291,8 @@ const PrintCreditForm = ({ active = true }) => {
           </div>
           <p className="mt-3 text-[12px] leading-relaxed text-content-muted">{copy.message}</p>
         </div>
-        {request.status === 'rejected' && (
+        {/* one request at a time: a new one once this one is approved or rejected */}
+        {request.status !== 'pending' && (
           <button
             type="button"
             onClick={() => {
@@ -315,8 +317,8 @@ const PrintCreditForm = ({ active = true }) => {
   return (
     <div>
       <p className="mb-4 text-[13px] font-bold">
-        {text('brand', 'Print')}
-        <span className="text-yellow-500">{text('brand_accent', 'Hub')}</span>
+        {text('brand', 'Test')}
+        <span className="text-yellow-500">{text('brand_accent', 'Form')}</span>
       </p>
 
       {step > 1 && (
