@@ -120,7 +120,8 @@
   "documents": {
     "tabs": {
       "agreements": "Agreements",
-      "additional": "Additional"
+      "additional": "Additional",
+      "request": "Request"
     },
     "pendingBanner_one": "You have {{count}} document awaiting your action.",
     "pendingBanner_other": "You have {{count}} documents awaiting your action.",

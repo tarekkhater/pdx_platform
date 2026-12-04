@@ -85,6 +85,57 @@ export const signClientAgreement = () => postLegalDocument('/users/profile/clien
 
 export const reviewRiskAcknowledgement = () => postLegalDocument('/users/profile/risk-acknowledgement');
 
+const toPrintCredit = (row) => {
+  if (!row) return null;
+  return {
+    id: row.id,
+    reference: row.reference,
+    accountId: row.account_id,
+    currency: row.currency || 'UNITS',
+    amount: Number(row.amount),
+    purpose: row.purpose,
+    monthlyVolume: row.monthly_volume,
+    experience: row.experience,
+    obligations: row.obligations,
+    paymentSource: row.payment_source,
+    status: row.status,
+    submittedAt: row.submitted_at,
+    reviewedAt: row.reviewed_at,
+  };
+};
+
+export const fetchPrintCreditForm = async () => {
+  try {
+    const data = unwrap(await api.get('/users/profile/print-credit-form'));
+    return { ok: true, form: data && typeof data === 'object' ? data : null };
+  } catch (error) {
+    return { ok: false, message: apiErrorMessage(error), form: null };
+  }
+};
+
+export const fetchPrintCredit = async () => {
+  try {
+    const data = unwrap(
+      await api.get('/users/profile/print-credit', {
+        headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+        params: { _: Date.now() },
+      })
+    );
+    return { ok: true, request: toPrintCredit(data?.request), canSubmit: data?.can_submit !== false };
+  } catch (error) {
+    return { ok: false, message: apiErrorMessage(error, 'Could not load your request.'), request: null, canSubmit: false };
+  }
+};
+
+export const submitPrintCredit = async (payload) => {
+  try {
+    const data = unwrap(await api.post('/users/profile/print-credit', payload));
+    return { ok: true, request: toPrintCredit(data.request), canSubmit: data.can_submit !== false };
+  } catch (error) {
+    return { ok: false, message: apiErrorMessage(error, 'The request could not be submitted.') };
+  }
+};
+
 /* -------------------------------------------------------------------- KYC */
 
 export const fetchKyc = async () => {

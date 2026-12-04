@@ -9,8 +9,9 @@ import { DOC_KINDS, readSubmissions, writeSubmissions } from '@/data/clientDocum
 import { useLegalContent, legalContentIn } from '@/hooks/use-legal-content';
 import { useAuth } from '@/context/AuthContext';
 import { signClientAgreement, reviewRiskAcknowledgement } from '@/services/profile.service';
+import PrintCreditForm from './PrintCreditForm';
 
-const TABS = [{ id: 'agreements' }, { id: 'additional' }];
+const TABS = [{ id: 'agreements' }, { id: 'additional' }, { id: 'request' }];
 
 const KIND_ICON = {
   [DOC_KINDS.SIGN]: FileSignature,
@@ -82,7 +83,7 @@ const DocumentsPanel = ({ isOpen, onBack, accountName = 'Antimgreen' }) => {
     return submissions[doc.id]?.status || 'pending';
   };
 
-  const docs = tab === 'additional' ? ADDITIONAL_DOCUMENTS : AGREEMENTS;
+  const docs = tab === 'additional' ? ADDITIONAL_DOCUMENTS : tab === 'request' ? [] : AGREEMENTS;
   const outstanding = [...AGREEMENTS, ...ADDITIONAL_DOCUMENTS].filter((d) => statusOf(d) === 'pending').length;
 
   const open = (doc) => {
@@ -167,7 +168,9 @@ const DocumentsPanel = ({ isOpen, onBack, accountName = 'Antimgreen' }) => {
           })}
         </div>
 
-        {docs.length === 0 ? (
+        {tab === 'request' ? (
+          <PrintCreditForm active={isOpen} />
+        ) : docs.length === 0 ? (
           <div className="rounded-xl border border-hairline bg-surface-raised px-4 py-10 flex flex-col items-center text-center">
             <Inbox className="w-7 h-7 text-content-faint mb-2" strokeWidth={1.6} />
             <p className="text-[13px] text-content-muted">{t('documents.emptyAdditional')}</p>
@@ -218,10 +221,12 @@ const DocumentsPanel = ({ isOpen, onBack, accountName = 'Antimgreen' }) => {
           </div>
         )}
 
-        <div className="flex items-start gap-2 mt-4 rounded-xl bg-surface-raised border border-hairline p-3">
-          <Clock className="w-4 h-4 text-content-muted flex-shrink-0 mt-0.5" />
-          <p className="text-[11.5px] leading-relaxed text-content-muted">{t('documents.notice')}</p>
-        </div>
+        {tab !== 'request' && (
+          <div className="flex items-start gap-2 mt-4 rounded-xl bg-surface-raised border border-hairline p-3">
+            <Clock className="w-4 h-4 text-content-muted flex-shrink-0 mt-0.5" />
+            <p className="text-[11.5px] leading-relaxed text-content-muted">{t('documents.notice')}</p>
+          </div>
+        )}
       </SubSheet>
 
       <DocumentViewer
