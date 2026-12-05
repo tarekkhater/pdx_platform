@@ -10,14 +10,14 @@ import { X, Check, Search, ChevronDown } from 'lucide-react';
  * load, the ISO code shows in a chip instead, so nothing ever breaks.
  */
 
-export const Flag = ({ iso, className = '' }) => {
+export const Flag = ({ iso, className = '', width = 22, height = 16 }) => {
   const [failed, setFailed] = useState(false);
   const code = String(iso || '').toLowerCase();
   if (!code || failed) {
     return (
       <span
         className={`inline-flex items-center justify-center rounded-[4px] bg-surface-subtle border border-hairline text-[9px] font-bold text-content-muted ${className}`}
-        style={{ width: 22, height: 16 }}
+        style={{ width, height }}
       >
         {code.toUpperCase() || '··'}
       </span>
@@ -28,12 +28,12 @@ export const Flag = ({ iso, className = '' }) => {
       src={`https://flagcdn.com/w40/${code}.png`}
       srcSet={`https://flagcdn.com/w80/${code}.png 2x`}
       alt=""
-      width={22}
-      height={16}
+      width={width}
+      height={height}
       loading="lazy"
       onError={() => setFailed(true)}
       className={`rounded-[4px] object-cover shadow-[0_0_0_1px_rgba(255,255,255,0.08)] flex-shrink-0 ${className}`}
-      style={{ width: 22, height: 16 }}
+      style={{ width, height }}
     />
   );
 };

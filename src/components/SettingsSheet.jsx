@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/use-toast';
 import { LANGUAGES } from '@/lib/languages';
 import { useTheme } from '@/context/ThemeContext';
 import LanguagePickerModal from '@/components/modals/LanguagePickerModal';
+import { Flag } from '@/components/profile/CountryPicker';
 import { useLogout } from '@/hooks/use-logout';
 import { useAuth } from '@/context/AuthContext';
 import { setAiTrading } from '@/services/profile.service';
@@ -41,7 +42,7 @@ const Row = ({ icon: Icon, label, sub, value, danger, onClick, chevron = true })
       <span className={`block text-[14px] truncate ${danger ? 'text-loss' : 'text-content'}`}>{label}</span>
       {sub && <span className="block text-[11.5px] text-content-faint truncate">{sub}</span>}
     </span>
-    {value && <span className="text-[12px] text-content-faint flex-shrink-0">{value}</span>}
+    {value && <span className="text-[12px] text-content-faint flex-shrink-0 inline-flex items-center gap-1.5">{value}</span>}
     {chevron && !danger && <ChevronRight className="w-4 h-4 text-content-faint flex-shrink-0" />}
   </button>
 );
@@ -61,7 +62,14 @@ const SettingsSheet = ({ isOpen, onClose, accountName = 'Antimgreen', initialPan
     if (isOpen) setPanel(initialPanel);
   }, [isOpen, initialPanel]);
 
-  const currentLanguage = LANGUAGES[i18n.resolvedLanguage]?.nativeName || LANGUAGES.en.nativeName;
+  const lang = LANGUAGES[i18n.resolvedLanguage] || LANGUAGES.en;
+  // the row shows the flag next to the language name
+  const currentLanguage = (
+    <>
+      <Flag iso={lang.iso} width={17} height={12} />
+      {lang.nativeName}
+    </>
+  );
   const closePanel = () => setPanel(null);
 
   const toggleAi = async () => {
