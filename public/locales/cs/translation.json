@@ -47,6 +47,8 @@
     "logOut": "Odhlásit se"
   },
   "profile": {
+    "searchCountry": "Hledat zemi",
+    "noCountry": "Žádná země nenalezena",
     "countryVerified": "Ověřeno podle vašich dokladů",
     "selectCountry": "Vyberte zemi",
     "title": "Profil",

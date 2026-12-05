@@ -19,6 +19,7 @@ export const fetchCountries = async () => {
       countries: (Array.isArray(rows) ? rows : []).map((row) => ({
         id: row.id,
         name: row.name ?? '',
+        iso: row.iso ?? '',
         phoneCode: row.phonecode ?? row.phone_code ?? null,
       })),
     };

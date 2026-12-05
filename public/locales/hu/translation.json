@@ -47,6 +47,8 @@
     "logOut": "Kijelentkezés"
   },
   "profile": {
+    "searchCountry": "Ország keresése",
+    "noCountry": "Nincs ilyen ország",
     "countryVerified": "Az okmányaid alapján ellenőrizve",
     "selectCountry": "Válassz országot",
     "title": "Profil",

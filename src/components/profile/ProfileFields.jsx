@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, User, Lock, ChevronRight, ChevronDown, BadgeCheck } from 'lucide-react';
+import { Camera, User, Lock, ChevronRight, BadgeCheck } from 'lucide-react';
+import { CountryRow, Flag } from './CountryPicker';
 import { fetchCountries } from '@/services/attributes.service';
 
 // Shared by the /profile page and Settings → My Profile. They used to be two
@@ -112,41 +113,25 @@ const CountryField = ({ field, value, locked, onChange, t }) => {
   const countries = useCountries();
   if (locked) {
     // verified with the KYC documents: shown, not editable
-    const name = countries.find((c) => String(c.id) === String(value))?.name || '…';
+    const current = countries.find((c) => String(c.id) === String(value));
     return (
       <div className="flex items-center gap-3 px-3.5 py-2">
         <span className="text-[13px] text-content-muted flex-shrink-0">{t(`profile.fields.${field.id}`)}</span>
-        <span className="flex-1 min-w-0 flex items-center justify-end gap-1.5 text-[14px] text-content-muted" title={t('profile.countryVerified', 'Verified with your documents')}>
-          {name}
+        <span className="flex-1 min-w-0 flex items-center justify-end gap-2 text-[14px] text-content-muted" title={t('profile.countryVerified', 'Verified with your documents')}>
+          {current && <Flag iso={current.iso} />}
+          <span className="truncate">{current?.name || '…'}</span>
           <BadgeCheck className="w-4 h-4 text-gain flex-shrink-0" />
         </span>
       </div>
     );
   }
   return (
-    <div className="flex items-center gap-3 px-3.5 py-2">
-      <label htmlFor={`profile-${field.id}`} className="text-[13px] text-content-muted flex-shrink-0">
-        {t(`profile.fields.${field.id}`)}
-      </label>
-      <div className="relative flex-1 min-w-0 flex items-center justify-end">
-        <select
-          id={`profile-${field.id}`}
-          value={value || ''}
-          onChange={(e) => onChange(field.id, e.target.value)}
-          className="w-full appearance-none bg-transparent text-right text-[14px] text-content focus:outline-none pr-5 cursor-pointer"
-        >
-          <option value="" disabled className="bg-surface-raised">
-            {countries.length ? t('profile.selectCountry', '—') : '…'}
-          </option>
-          {countries.map((c) => (
-            <option key={c.id} value={String(c.id)} className="bg-surface-raised">
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-0 w-3.5 h-3.5 text-content-faint" />
-      </div>
-    </div>
+    <CountryRow
+      label={t(`profile.fields.${field.id}`)}
+      countries={countries}
+      value={value}
+      onPick={(country) => onChange(field.id, String(country.id))}
+    />
   );
 };
 

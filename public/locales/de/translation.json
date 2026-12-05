@@ -47,6 +47,8 @@
     "logOut": "Abmelden"
   },
   "profile": {
+    "searchCountry": "Land suchen",
+    "noCountry": "Kein Land gefunden",
     "countryVerified": "Mit Ihren Dokumenten verifiziert",
     "selectCountry": "Land auswählen",
     "title": "Profil",
