@@ -2,11 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { fetchPrintCredit, fetchPrintCreditForm, submitPrintCredit } from '@/services/profile.service';
 
-const PURPOSES = ['Option A', 'Option B', 'Other'];
-const VOLUMES = ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
-const EXPERIENCE = ['Less than 1 year', '1-3 years', '3-5 years', 'More than 5 years'];
-const PAYMENTS = ['Email', 'Phone', 'Chat'];
-
 const STATUS_COPY = {
   pending: {
     title: 'Under review',
@@ -85,9 +80,11 @@ const PrintCreditForm = ({ active = true }) => {
   const [busy, setBusy] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [copy, setCopy] = useState(null);
+  const [copyStatus, setCopyStatus] = useState('loading');
+  const [copyError, setCopyError] = useState('');
   const [form, setForm] = useState({
-    amount: '5000',
-    purpose: 'Option A',
+    amount: '',
+    purpose: '',
     otherPurpose: '',
     volume: '',
     experience: '',
@@ -98,29 +95,40 @@ const PrintCreditForm = ({ active = true }) => {
     confirm3: false,
   });
 
-  const text = (key, fallback) => (copy?.[key] ? copy[key] : fallback);
-  const choices = (key, fallback) => {
-    const list = copy?.questions?.[key]?.options;
-    return Array.isArray(list) && list.length ? list : fallback;
+  const text = (key) => (copy?.[key] ? copy[key] : '');
+  const totalValueLabel = (key) => {
+    const value = copy?.[key];
+    if (!value || /test\s*value/i.test(String(value))) return 'Total value';
+    return value;
   };
-  const questionTitle = (key, fallback) => copy?.questions?.[key]?.title || fallback;
-  const purposes = Array.isArray(copy?.purposes) && copy.purposes.length ? copy.purposes : PURPOSES;
-  const notices = Array.isArray(copy?.notice) && copy.notice.length ? copy.notice : null;
-  const declarations =
-    Array.isArray(copy?.confirmations) && copy.confirmations.length >= 3
-      ? copy.confirmations.slice(0, 3)
-      : null;
+  const choices = (key) => {
+    const list = copy?.questions?.[key]?.options;
+    return Array.isArray(list) ? list : [];
+  };
+  const questionTitle = (key) => copy?.questions?.[key]?.title || '';
+  const purposes = Array.isArray(copy?.purposes) ? copy.purposes : [];
+  const notices = Array.isArray(copy?.notice) ? copy.notice : [];
+  const declarations = Array.isArray(copy?.confirmations) ? copy.confirmations.slice(0, 3) : [];
   const labels = copy?.detail_labels || {};
 
   useEffect(() => {
     let live = true;
     fetchPrintCreditForm().then((result) => {
-      if (!live || !result?.ok || !result.form) return;
-      setCopy(result.form);
-      const nextPurposes = result.form.purposes;
-      if (Array.isArray(nextPurposes) && nextPurposes.length) {
-        setForm((prev) => (nextPurposes.includes(prev.purpose) ? prev : { ...prev, purpose: nextPurposes[0] }));
+      if (!live) return;
+      if (!result?.ok || !result.form) {
+        setCopyStatus('error');
+        setCopyError(result?.message || 'Could not load the request form.');
+        return;
       }
+      setCopy(result.form);
+      setCopyStatus('ready');
+      const nextPurposes = Array.isArray(result.form.purposes) ? result.form.purposes : [];
+      const serverAmount = result.form.default_amount ?? result.form.amount;
+      setForm((prev) => ({
+        ...prev,
+        purpose: nextPurposes.includes(prev.purpose) ? prev.purpose : nextPurposes[0] || '',
+        amount: prev.amount || (serverAmount != null && serverAmount !== '' ? String(serverAmount) : ''),
+      }));
     });
     return () => {
       live = false;
@@ -225,8 +233,9 @@ const PrintCreditForm = ({ active = true }) => {
   };
 
   const submit = async () => {
-    if (!form.confirm1 || !form.confirm2 || !form.confirm3) {
-      setError('Please accept all three declarations before submitting.');
+    const required = ['confirm1', 'confirm2', 'confirm3'].filter((_, index) => declarations[index]);
+    if (required.some((key) => !form[key])) {
+      setError('Please accept all declarations before submitting.');
       return;
     }
     setBusy(true);
@@ -314,6 +323,20 @@ const PrintCreditForm = ({ active = true }) => {
     <div key={n} className={`h-[3px] flex-1 rounded-sm ${step >= n ? 'bg-yellow-500' : 'bg-[#2b3139]'}`} />
   ));
 
+  // The sample copy used to paint first and then swap for the server form.
+  // Nothing is shown until that form has actually arrived.
+  if (!copy) {
+    return (
+      <div className="py-10 flex justify-center">
+        {copyStatus === 'error' ? (
+          <p className="text-[13px] text-content-muted text-center">{copyError}</p>
+        ) : (
+          <div className="h-5 w-5 rounded-full border-2 border-yellow-500 border-t-transparent animate-spin" />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
       <p className="mb-4 text-[13px] font-bold">
@@ -351,7 +374,7 @@ const PrintCreditForm = ({ active = true }) => {
             <div className="text-[11.5px] text-content-muted mt-0.5">{text('account_subtitle', 'Test account')}</div>
           </div>
           <label className="block text-[12.5px] font-semibold leading-snug mb-2.5" htmlFor="creditAmount">
-            {text('amount_label', 'Enter any number (test value)')}
+            {totalValueLabel('amount_label')}
           </label>
           <div className="flex items-center rounded-md border border-[#474d57] overflow-hidden focus-within:border-yellow-500 mb-1.5">
             <span className="px-3 py-2.5 bg-[#2b3139] text-content-muted text-[12px] font-bold tracking-wide border-r border-[#474d57]">
@@ -409,28 +432,28 @@ const PrintCreditForm = ({ active = true }) => {
             {text('step2_intro', 'These questions are placeholders for testing. Pick any answer.')}
           </p>
           <Question n="1" title={questionTitle('volume', 'Test question 1: pick an option')}>
-            {choices('volume', VOLUMES).map((item) => (
+            {choices('volume').map((item) => (
               <Choice key={item} name="q1" value={item} checked={form.volume === item} onChange={set('volume')}>
                 {item.replace(' - ', ' – ')}
               </Choice>
             ))}
           </Question>
           <Question n="2" title={questionTitle('experience', 'Test question 2: how long have you used the platform?')}>
-            {choices('experience', EXPERIENCE).map((item) => (
+            {choices('experience').map((item) => (
               <Choice key={item} name="experience" value={item} checked={form.experience === item} onChange={set('experience')}>
                 {item.replace('-', '–')}
               </Choice>
             ))}
           </Question>
           <Question n="3" title={questionTitle('obligations', 'Test question 3: yes or no?')}>
-            {choices('obligations', ['Yes', 'No']).map((item) => (
+            {choices('obligations').map((item) => (
               <Choice key={item} name="q3" value={item} checked={form.obligations === item} onChange={set('obligations')}>
                 {item}
               </Choice>
             ))}
           </Question>
           <Question n="4" title={questionTitle('payment', 'Test question 4: how should we contact you?')} last>
-            {choices('payment', PAYMENTS).map((item) => (
+            {choices('payment').map((item) => (
               <Choice key={item} name="q4" value={item} checked={form.payment === item} onChange={set('payment')}>
                 {item}
               </Choice>
@@ -450,7 +473,7 @@ const PrintCreditForm = ({ active = true }) => {
             {text('review_intro', 'Check your answers before you submit the test request.')}
           </p>
           <div className="rounded-lg border border-hairline bg-surface-raised px-4 py-3 mb-4">
-            <div className="text-[10px] font-bold tracking-wider text-content-muted mb-1">{text('review_amount_label', 'TEST VALUE')}</div>
+            <div className="text-[10px] font-bold tracking-wider text-content-muted mb-1">{totalValueLabel('review_amount_label')}</div>
             <div className="text-[22px] font-bold">{text('currency', 'UNITS')} {money(form.amount)}</div>
             <div className="text-[11.5px] text-content-muted">{purposeValue()}</div>
           </div>
@@ -469,10 +492,7 @@ const PrintCreditForm = ({ active = true }) => {
           ))}
           <div className="rounded-lg border border-hairline bg-surface-raised p-3.5 my-4">
             <h4 className="text-[12.5px] font-bold mb-2">{text('notice_title', 'Test notice')}</h4>
-            {(notices || [
-              "This is a test form. Submitting it does not change anything on your account.",
-              "Your answers are only stored so the team can check the request flow.",
-            ]).map((paragraph) => (
+            {notices.map((paragraph) => (
               <p key={paragraph} className="text-[11.5px] leading-relaxed text-content-muted mt-2.5 first:mt-0">
                 {paragraph}
               </p>
@@ -487,10 +507,10 @@ const PrintCreditForm = ({ active = true }) => {
             )}
           </div>
           {[
-            ['confirm1', declarations?.[0] || 'I confirm this is a test submission.'],
-            ['confirm2', declarations?.[1] || 'I understand this form is only for testing.'],
-            ['confirm3', declarations?.[2] || 'I have read the sample terms.'],
-          ].map(([key, label]) => (
+            ['confirm1', declarations[0]],
+            ['confirm2', declarations[1]],
+            ['confirm3', declarations[2]],
+          ].filter(([, label]) => label).map(([key, label]) => (
             <label key={key} className="flex items-start gap-2 my-3 text-[11.5px] leading-snug text-content-muted cursor-pointer">
               <input
                 type="checkbox"
