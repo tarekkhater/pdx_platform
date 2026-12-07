@@ -7,6 +7,9 @@
 </IfModule>
 
 <IfModule mod_headers.c>
+  # Keep the site out of Google and other search engines
+  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+
   Header set X-Powered-By "Hostinger Horizons"
 
   # Cache everything on CDN by default

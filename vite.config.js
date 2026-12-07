@@ -289,6 +289,9 @@ export default defineConfig({
 		addTransformIndexHtml
 	],
 	server: {
+		headers: {
+			'X-Robots-Tag': 'noindex, nofollow, noarchive',
+		},
 		/**
 		 * The dev server is bound to the loopback interface and answers only
 		 * to localhost. It was set to accept any origin and any Host header,
@@ -324,6 +327,11 @@ export default defineConfig({
 				secure: false,
 				ws: true,
 			},
+		},
+	},
+	preview: {
+		headers: {
+			'X-Robots-Tag': 'noindex, nofollow, noarchive',
 		},
 	},
 	resolve: {

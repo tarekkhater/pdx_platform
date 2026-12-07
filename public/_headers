@@ -15,6 +15,7 @@
 # derives it from VITE_API_BASE_URL — if the API ever moves, both change.
 #
 /*
+  X-Robots-Tag: noindex, nofollow, noarchive
   Content-Security-Policy: default-src 'self'; script-src 'self' https://s3.tradingview.com https://widgets.tradingview-widget.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://backend.hitomorrow.app wss://backend.hitomorrow.app wss://*.pusher.com https://*.pusher.com https://*.pusher.app https://accounts.google.com https://www.googleapis.com https://*.tradingview.com https://*.tradingview-widget.com; frame-src 'self' https://*.tradingview.com https://*.tradingview-widget.com https://accounts.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
