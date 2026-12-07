@@ -1,10 +1,30 @@
+# Visitors outside these countries get 403. Codes: Czechia CZ, Hungary HU,
+# United States US, Canada CA.
+#
+# Apache does not know the country by itself. The check uses the country
+# Cloudflare sends (CF-IPCountry) when the domain is proxied, or GEOIP_COUNTRY_CODE
+# when the host has mod_geoip. With neither, the header is empty and this file
+# does not guess — the site stays open until one of those is actually in front.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  RewriteRule ^geo-blocked\.html$ - [L]
+
+  RewriteCond %{HTTP:CF-IPCountry} !^$
+  RewriteCond %{HTTP:CF-IPCountry} !^(CZ|HU|US|CA)$
+  RewriteRule ^ - [F,L]
+
+  RewriteCond %{ENV:GEOIP_COUNTRY_CODE} !^$
+  RewriteCond %{ENV:GEOIP_COUNTRY_CODE} !^(CZ|HU|US|CA)$
+  RewriteRule ^ - [F,L]
+
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.html [L]
 </IfModule>
+
+ErrorDocument 403 /geo-blocked.html
 
 <IfModule mod_headers.c>
   # Keep the site out of Google and other search engines
@@ -12,10 +32,10 @@
 
   Header set X-Powered-By "Hostinger Horizons"
 
-  # Cache everything on CDN by default
-  Header set Cache-Control "public, s-maxage=604800, max-age=0"
-  
-  # Cache in browser all assets
+  # HTML is not stored on the CDN. A cached copy would be shown in a country
+  # that is not allowed. Built assets keep the long cache below.
+  Header set Cache-Control "private, no-store"
+
   <If "%{REQUEST_URI} =~ m#^/assets/.*$#">
     Header set Cache-Control "public, max-age=604800"
   </If>
