@@ -8,6 +8,7 @@ import { useInstruments } from '@/context/InstrumentsContext';
 import { displaySym, noticeName } from '@/adapters/instrument';
 import { calcRoi } from '@/domain/pnl';
 import { cn } from '@/lib/utils';
+import { useMoney } from '@/context/DisplayCurrencyContext';
 
 // Every fact on a position row is written the same way — a faint uppercase
 // key next to a tabular value — so the columns read as columns instead of as
@@ -31,6 +32,7 @@ const Val = ({ children, className }) => (
  * them, a field already in the data that is otherwise behind the expander.
  */
 const OpenTrades = ({ wide = false }) => {
+  const display = useMoney();
   const { t } = useTranslation();
   const { positions, closePosition, closeAllPositions, pendingOrders, cancelOrder, closedTrades } =
     useTrading();
@@ -63,8 +65,9 @@ const OpenTrades = ({ wide = false }) => {
     return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   };
 
-  const money = (n) =>
-    `$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  // P&L and margin in the display currency; SL/TP are dollar amounts (the order ticket is in USD)
+  const money = (n) => display.money(Math.abs(n));
+  const usdMoney = (n) => display.usd(Math.abs(n));
   const signed = (n) => `${n < 0 ? '-' : '+'}${money(n)}`;
 
   /**
@@ -237,11 +240,11 @@ const OpenTrades = ({ wide = false }) => {
     >
       <span className="flex items-baseline gap-1">
         <Key>{t('openTrades.sl')}</Key>
-        <Val className={stopLoss ? 'text-loss' : undefined}>{stopLoss ? money(stopLoss) : '—'}</Val>
+        <Val className={stopLoss ? 'text-loss' : undefined}>{stopLoss ? usdMoney(stopLoss) : '—'}</Val>
       </span>
       <span className="flex items-baseline gap-1">
         <Key>{t('openTrades.tp')}</Key>
-        <Val className={takeProfit ? 'text-gain' : undefined}>{takeProfit ? money(takeProfit) : '—'}</Val>
+        <Val className={takeProfit ? 'text-gain' : undefined}>{takeProfit ? usdMoney(takeProfit) : '—'}</Val>
       </span>
     </div>
   );
@@ -609,12 +612,12 @@ const OpenTrades = ({ wide = false }) => {
                           { label: t('openTrades.opened'), value: stamp(p.openedAt) },
                           {
                             label: t('openTrades.sl'),
-                            value: p.stopLoss ? money(p.stopLoss) : '—',
+                            value: p.stopLoss ? usdMoney(p.stopLoss) : '—',
                             tone: p.stopLoss ? 'text-loss' : 'text-content-faint',
                           },
                           {
                             label: t('openTrades.tp'),
-                            value: p.takeProfit ? money(p.takeProfit) : '—',
+                            value: p.takeProfit ? usdMoney(p.takeProfit) : '—',
                             tone: p.takeProfit ? 'text-gain' : 'text-content-faint',
                           },
                         ].map((d) => (

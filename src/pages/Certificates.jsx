@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/use-toast';
 import { fetchCertificates, buyCertificate } from '@/services/profile.service';
+import { useMoney } from '@/context/DisplayCurrencyContext';
 
 const AVAILABLE = [
   { id: 1, name: 'BRONZE', price: 100, from: 8, to: 14 },
@@ -27,10 +28,10 @@ const DISTRIBUTIONS = [
   { labelKey: 'annually', value: 4 },
 ];
 
-const money = (n) =>
-  `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
 const Certificates = () => {
+  const display = useMoney();
+  const money = (n) => display.money(n, { digits: 0 }); // display currency (the account is in USD)
   const { t } = useTranslation();
   const [tab, setTab] = useState('mine');
   const [mine, setMine] = useState([]);

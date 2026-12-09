@@ -2,6 +2,7 @@ import React from 'react';
 import { useTrading } from '@/context/TradingContext';
 import { useAccount } from '@/context/AccountContext';
 import { accountTone } from '@/config/brand';
+import { useMoney } from '@/context/DisplayCurrencyContext';
 
 /**
  * The account badge: type stripe, initial, online dot.
@@ -33,6 +34,7 @@ const AccountChip = ({ onClick }) => {
 /** Today's P&L, sized to sit beside the chip in either bar. */
 export const AccountPnl = () => {
   const { balance } = useAccount();
+  const { money } = useMoney(); // display currency (the account is in USD)
   const pnl = Number(balance?.pnl) || 0;
 
   return (
@@ -43,7 +45,7 @@ export const AccountPnl = () => {
           pnl > 0 ? 'text-gain' : pnl < 0 ? 'text-loss' : 'text-content'
         }`}
       >
-        ${pnl.toFixed(2)}
+        {money(pnl)}
       </span>
     </div>
   );

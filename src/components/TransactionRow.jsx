@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownLeft, ArrowUpRight, CreditCard, Landmark, Bitcoin, Gift } from 'lucide-react';
+import { useMoney } from '@/context/DisplayCurrencyContext';
 
 // The rail the money travelled on. The circle keeps the direction tint; the
 // glyph inside says how it moved.
@@ -22,15 +23,15 @@ const STATUS_CLASS = {
 
 export const statusClass = (s) => STATUS_CLASS[s] || 'bg-overlay-strong text-content-muted';
 
-export const money = (n) =>
-  `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-export const Amount = ({ amount, incoming }) => (
+export const Amount = ({ amount, incoming }) => {
+  const { money } = useMoney(); // display currency (the account is in USD)
+  return (
   <span className={`text-[14px] font-semibold font-tabular ${incoming ? 'text-gain' : 'text-loss'}`}>
     {incoming ? '+' : '−'}
     {money(amount)}
   </span>
-);
+  );
+};
 
 export const StatusPill = ({ status }) => {
   const { t } = useTranslation();

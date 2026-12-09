@@ -10,13 +10,14 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { useLogout } from '@/hooks/use-logout';
 import { accountTone } from '@/config/brand';
 import { useAccount } from '@/context/AccountContext';
+import { useMoney } from '@/context/DisplayCurrencyContext';
 
 const SECTION = 'px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-content-faint';
 const CARD = 'rounded-xl bg-surface border border-hairline divide-y divide-hairline overflow-hidden';
 
-const fmt = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const AccountSheet = ({ isOpen, onClose, account: override }) => {
+  const fmt = useMoney().money; // display currency (the account is in USD)
   const { t } = useTranslation();
   // On a phone this is a sheet thrown up from the bottom edge; on a desktop it
   // is a menu dropped from the badge that opened it, in the top right. Same

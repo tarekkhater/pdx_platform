@@ -5,6 +5,7 @@ import { useTrading } from '@/context/TradingContext';
 import { useInstruments } from '@/context/InstrumentsContext';
 import { useAccount } from '@/context/AccountContext';
 import { displaySym } from '@/adapters/instrument';
+import { useMoney } from '@/context/DisplayCurrencyContext';
 
 /**
  * Terminal header: which instrument is open, what it costs, and where the
@@ -17,9 +18,9 @@ import { displaySym } from '@/adapters/instrument';
  * leaving them out.
  */
 
-const money = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const AccountStatsBar = ({ asset, currentPrice }) => {
+  const money = useMoney().money; // display currency (the account is in USD)
   const { t } = useTranslation();
   const { isFavourite, toggleFavourite } = useTrading();
   const { getInstrument } = useInstruments();
