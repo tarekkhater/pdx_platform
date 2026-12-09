@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useInstruments } from '@/context/InstrumentsContext';
 import { useLiveRates } from '@/context/LiveRatesContext';
 import { fetchCurrencies } from '@/services/attributes.service';
+import { fetchProfile, updateProfile } from '@/services/profile.service';
 
 /*
  * Display currency. The trading account is in US dollars (balance, margin, P&L are booked in USD on the
@@ -98,16 +99,42 @@ export const DisplayCurrencyProvider = ({ children }) => {
   const { priceFor } = useLiveRates();
   const [chosen, setChosen] = useState(read);
   const [platformCodes, setPlatformCodes] = useState(DEFAULT_CODES);
+  const [ids, setIds] = useState({}); // code -> currencies.id
 
-  // the currencies the platform works with (Settings in the backend), e.g. USD, EUR, GBP
+  // the currencies the platform works with (Settings in the backend), e.g. USD, EUR, GBP, and the
+  // account's own display currency (users.currency: the "Currency" row on the CRM client page). The
+  // account's choice wins over this browser's, and is read again when the client comes back to the tab,
+  // so a change made in the CRM shows up without logging out.
   useEffect(() => {
     let alive = true;
+    let byId = {};
+    const syncAccount = () =>
+      fetchProfile().then((res) => {
+        const code = byId[String(res?.profile?.currency ?? '')];
+        if (alive && res?.ok && code) {
+          setChosen(code);
+          try {
+            localStorage.setItem(KEY, code);
+          } catch {
+            // storage blocked
+          }
+        }
+      });
     fetchCurrencies().then((res) => {
-      const codes = (res?.currencies || []).map((c) => up(c.code)).filter((c) => /^[A-Z]{3}$/.test(c));
-      if (alive && res?.ok && codes.length) setPlatformCodes([...new Set(['USD', ...codes])]);
+      const list = (res?.currencies || []).filter((c) => /^[A-Z]{3}$/.test(up(c.code)));
+      if (!alive) return;
+      if (res?.ok && list.length) {
+        setPlatformCodes([...new Set(['USD', ...list.map((c) => up(c.code))])]);
+        byId = Object.fromEntries(list.map((c) => [String(c.id), up(c.code)]));
+        setIds(Object.fromEntries(list.map((c) => [up(c.code), c.id])));
+      }
+      syncAccount();
     });
+    const onFocus = () => document.visibilityState === 'visible' && Object.keys(byId).length && syncAccount();
+    document.addEventListener('visibilitychange', onFocus);
     return () => {
       alive = false;
+      document.removeEventListener('visibilitychange', onFocus);
     };
   }, []);
 
@@ -130,15 +157,20 @@ export const DisplayCurrencyProvider = ({ children }) => {
   const code = rate ? chosen : 'USD';
   const perUsd = rate || 1;
 
-  const setCode = useCallback((next) => {
-    const c = up(next) || 'USD';
-    setChosen(c);
-    try {
-      localStorage.setItem(KEY, c);
-    } catch {
-      // storage blocked: the choice lasts for this visit
-    }
-  }, []);
+  const setCode = useCallback(
+    (next) => {
+      const c = up(next) || 'USD';
+      setChosen(c);
+      try {
+        localStorage.setItem(KEY, c);
+      } catch {
+        // storage blocked: the choice lasts for this visit
+      }
+      // saved on the account too, so staff see it in the CRM and it follows the client to other devices
+      if (ids[c]) updateProfile({ currency: ids[c] });
+    },
+    [ids]
+  );
 
   const toDisplay = useCallback((usdAmount) => (Number(usdAmount) || 0) * perUsd, [perUsd]);
   const money = useCallback((usdAmount, opts) => format(toDisplay(usdAmount), code, opts), [toDisplay, code]);
