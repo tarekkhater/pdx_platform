@@ -3,12 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   X, User, Contrast, Globe, HelpCircle, Info, FileText, LogOut, ChevronRight,
-  ShieldCheck, FolderOpen, TrendingUp,
+  ShieldCheck, FolderOpen, TrendingUp, Coins,
 } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import { LANGUAGES } from '@/lib/languages';
 import { useTheme } from '@/context/ThemeContext';
 import LanguagePickerModal from '@/components/modals/LanguagePickerModal';
+import CurrencyPickerModal from '@/components/modals/CurrencyPickerModal';
+import { useMoney, currencyFlag } from '@/context/DisplayCurrencyContext';
 import { Flag } from '@/components/profile/CountryPicker';
 import { useLogout } from '@/hooks/use-logout';
 import { useAuth } from '@/context/AuthContext';
@@ -54,6 +56,8 @@ const SettingsSheet = ({ isOpen, onClose, accountName = 'Antimgreen', initialPan
   const { mode } = useTheme();
   const [panel, setPanel] = useState(null);
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+  const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
+  const { code: displayCurrency } = useMoney();
   const [aiBusy, setAiBusy] = useState(false);
 
   // Opening straight into a panel (e.g. "My Profile" from the account sheet)
@@ -130,6 +134,17 @@ const SettingsSheet = ({ isOpen, onClose, accountName = 'Antimgreen', initialPan
                   value={currentLanguage}
                   onClick={() => setIsLanguageOpen(true)}
                 />
+                <Row
+                  icon={Coins}
+                  label={t('settings.currency', 'Display currency')}
+                  value={
+                    <>
+                      <Flag iso={currencyFlag(displayCurrency)} width={17} height={12} />
+                      {displayCurrency}
+                    </>
+                  }
+                  onClick={() => setIsCurrencyOpen(true)}
+                />
               </Group>
 
               <Group>
@@ -177,6 +192,7 @@ const SettingsSheet = ({ isOpen, onClose, accountName = 'Antimgreen', initialPan
       <DocumentsPanel isOpen={panel === 'documents'} onBack={closePanel} accountName={accountName} />
       <SupportChat isOpen={panel === 'support'} onBack={closePanel} accountName={accountName} />
       <LanguagePickerModal isOpen={isLanguageOpen} onClose={() => setIsLanguageOpen(false)} />
+      <CurrencyPickerModal isOpen={isCurrencyOpen} onClose={() => setIsCurrencyOpen(false)} />
     </>
   );
 };

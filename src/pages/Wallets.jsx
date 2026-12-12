@@ -8,8 +8,8 @@ import { useAccount } from '@/context/AccountContext';
 import { fetchTransactions } from '@/services/account.service';
 import MakeDepositModal from '@/components/modals/MakeDepositModal';
 import WithdrawalMethodsModal from '@/components/modals/WithdrawalMethodsModal';
+import { useMoney } from '@/context/DisplayCurrencyContext';
 
-const fmt = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // Counts up to the balance on mount instead of just appearing — a small
 // touch a lot of premium fintech apps use for the hero number.
@@ -33,6 +33,7 @@ const useCountUp = (target, duration = 1) => {
  * withdraw controls get the prominence they had to fight the layout for.
  */
 const Wallets = () => {
+  const { money: fmt, converted, code } = useMoney(); // display currency (the account is in USD)
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [showBalance, setShowBalance] = useState(true);
@@ -113,6 +114,11 @@ const Wallets = () => {
             <p className="text-[28px] sm:text-[34px] leading-none font-extrabold font-tabular tracking-tight mt-1 text-content dark:bg-gradient-to-b dark:from-white dark:to-yellow-100/80 dark:bg-clip-text dark:text-transparent">
               {showBalance ? fmt(animatedBalance) : '••••••'}
             </p>
+            {converted && (
+              <p className="mt-1 text-[11px] text-content-faint">
+                {t('wallets.shownIn', { code, defaultValue: 'Shown in {{code}} at the live rate · account in USD' })}
+              </p>
+            )}
 
             <div className="flex items-center gap-2 mt-2">
               <span

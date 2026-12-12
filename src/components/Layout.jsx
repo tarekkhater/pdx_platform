@@ -6,6 +6,7 @@ import AssetList from '@/components/AssetList';
 import { TradingProvider, useTrading } from '@/context/TradingContext';
 import { InstrumentsProvider } from '@/context/InstrumentsContext';
 import { LiveRatesProvider } from '@/context/LiveRatesContext';
+import { DisplayCurrencyProvider } from '@/context/DisplayCurrencyContext';
 import { AccountProvider } from '@/context/AccountContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +55,7 @@ const Layout = ({ children }) => {
   return (
     <InstrumentsProvider>
       <LiveRatesProvider>
+        <DisplayCurrencyProvider>
         <TradingProvider>
           <AccountProvider>
             <div
@@ -81,6 +83,7 @@ const Layout = ({ children }) => {
             </div>
           </AccountProvider>
         </TradingProvider>
+        </DisplayCurrencyProvider>
       </LiveRatesProvider>
     </InstrumentsProvider>
   );

@@ -6,19 +6,19 @@ import PageHeader from '@/components/PageHeader';
 import TransactionRow, { Amount, StatusPill } from '@/components/TransactionRow';
 import { fetchTransactions } from '@/services/account.service';
 import { useDateFormat } from '@/hooks/use-date-format';
+import { useMoney } from '@/context/DisplayCurrencyContext';
 
 const TABS = [
   { id: 'deposits', incoming: true },
   { id: 'withdrawals', incoming: false },
 ];
 
-const money = (n) =>
-  `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const total = (rows, status) =>
   rows.filter((tx) => tx.status === status).reduce((sum, tx) => sum + tx.amount, 0);
 
 const TransactionsHistory = () => {
+  const money = useMoney().money; // display currency (the account is in USD)
   const { t } = useTranslation();
   const formatDate = useDateFormat();
   const [activeTab, setActiveTab] = useState('deposits');
