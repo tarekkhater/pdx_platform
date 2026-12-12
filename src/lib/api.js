@@ -1,5 +1,6 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
+import { BRAND } from '@/config/brand';
 
 /**
  * The single HTTP client. Every request to the platform API goes through it.
@@ -61,6 +62,7 @@ const api = axios.create({
     'Content-Type': 'application/json',
     Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
+    'X-Brand': BRAND.key,
   },
   timeout: 25000,
   maxRedirects: 3,

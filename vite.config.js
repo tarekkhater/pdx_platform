@@ -261,6 +261,12 @@ const addTransformIndexHtml = {
 			);
 		}
 
+		if ((process.env.VITE_BRAND || 'bein') === 'wafra') {
+			html = html
+				.replace('<title>Bein Markets</title>', '<title>Wafra</title>')
+				.replace('type="image/svg+xml" href="/logo-mark.svg"', 'type="image/png" href="/wafra-logo.png"');
+		}
+
 		return {
 			html,
 			tags,

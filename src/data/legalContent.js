@@ -9,44 +9,71 @@
 
 import { BRAND } from '@/config/brand';
 
-export const COMPANY = {
+const BEIN_COMPANY = {
   name: BRAND.name,
   legalName: 'Hitomorrow Securities Ltd',
   registration: 'Company No. H326383',
   address: '1 Example Street, Floor 10, City, Country',
   email: 'Info@Hitomorrow.app',
   phone: '+35770223363',
-  website: 'bim.hitomorrow.app',
-  websiteUrl: 'https://bim.hitomorrow.app/',
+  website: 'bein.hitomorrow.app',
+  websiteUrl: 'https://bein.hitomorrow.app/',
 };
 
-export const ABOUT = {
+const WAFRA_COMPANY = {
+  name: 'Wafra',
+  legalName: 'Wafra International Investment Co.',
+  registration: '',
+  address: '',
+  email: '',
+  phone: '',
+  website: 'wafra.hitomorrow.app',
+  websiteUrl: 'https://wafra.hitomorrow.app/',
+};
+
+export const COMPANY = BRAND.key === 'wafra' ? WAFRA_COMPANY : BEIN_COMPANY;
+
+const SHARED_VALUES = [
+  {
+    title: 'Transparent pricing',
+    body: 'Spreads, swaps and commissions are published up front. There are no hidden markups applied at execution.',
+  },
+  {
+    title: 'Client funds held separately',
+    body: 'Client money is held in segregated accounts with tier-one banking partners and is never used for company operations.',
+  },
+  {
+    title: 'Execution you can audit',
+    body: 'Every fill is timestamped and available in your trade history, so you can review exactly how and when an order was executed.',
+  },
+  {
+    title: 'Support that answers',
+    body: 'A dedicated account team is available during market hours in multiple languages, by chat, email and phone.',
+  },
+];
+
+const BEIN_ABOUT = {
   tagline: 'Institutional-grade execution, built for everyone.',
   intro: [
-    `BeinMarkets is an authorized representative of Hitomorrow, registered in Cyprus under number 326383. is a multi-asset brokerage providing access to global markets through a single, transparent trading account. We combine deep liquidity, competitive pricing and a platform designed to stay out of your way.`,
+    'BeinMarkets is an authorized representative of Hitomorrow, registered in Cyprus under number 326383. is a multi-asset brokerage providing access to global markets through a single, transparent trading account. We combine deep liquidity, competitive pricing and a platform designed to stay out of your way.',
     'Our clients trade foreign exchange, indices, commodities, equities and digital assets from one interface, on desktop and mobile, with the same pricing and the same execution logic across both.',
   ],
-  values: [
-    {
-      title: 'Transparent pricing',
-      body: 'Spreads, swaps and commissions are published up front. There are no hidden markups applied at execution.',
-    },
-    {
-      title: 'Client funds held separately',
-      body: 'Client money is held in segregated accounts with tier-one banking partners and is never used for company operations.',
-    },
-    {
-      title: 'Execution you can audit',
-      body: 'Every fill is timestamped and available in your trade history, so you can review exactly how and when an order was executed.',
-    },
-    {
-      title: 'Support that answers',
-      body: 'A dedicated account team is available during market hours in multiple languages, by chat, email and phone.',
-    },
-  ],
+  values: SHARED_VALUES,
   regulatory:
     'Trading leveraged products carries a high level of risk and may not be suitable for all investors. You may lose more than your initial deposit. Please ensure you fully understand the risks involved and seek independent advice where necessary.',
 };
+
+const WAFRA_ABOUT = {
+  tagline: 'Institutional-grade execution, built for everyone.',
+  intro: [
+    'Wafra International Investment Co. (شركة وفرة للإستثمار الدولي) provides access to global markets through a single, transparent trading account.',
+    'Clients trade foreign exchange, indices, commodities, equities and digital assets from one interface, on desktop and mobile, with the same pricing and the same execution logic across both.',
+  ],
+  values: SHARED_VALUES,
+  regulatory: BEIN_ABOUT.regulatory,
+};
+
+export const ABOUT = BRAND.key === 'wafra' ? WAFRA_ABOUT : BEIN_ABOUT;
 
 export const LEGAL_DOCUMENTS = [
   {
@@ -117,7 +144,9 @@ export const LEGAL_DOCUMENTS = [
       },
       {
         heading: '5. Your rights',
-        body: `Subject to applicable law you may request access to, correction of, or deletion of your personal data, object to certain processing, and request portability. Requests can be sent to ${COMPANY.email}.`,
+        body: COMPANY.email
+          ? `Subject to applicable law you may request access to, correction of, or deletion of your personal data, object to certain processing, and request portability. Requests can be sent to ${COMPANY.email}.`
+          : 'Subject to applicable law you may request access to, correction of, or deletion of your personal data, object to certain processing, and request portability. Requests can be sent through the platform support channel.',
       },
     ],
   },

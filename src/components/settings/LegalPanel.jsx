@@ -36,9 +36,8 @@ const LegalPanel = ({ isOpen, onBack }) => {
         </div>
 
         <p className="px-1 pt-4 text-[11.5px] leading-relaxed text-content-faint">
-          {COMPANY.legalName} · {COMPANY.registration}
-          <br />
-          {COMPANY.address}
+          {[COMPANY.legalName, COMPANY.registration].filter(Boolean).join(' · ')}
+          {COMPANY.address ? (<><br />{COMPANY.address}</>) : null}
         </p>
       </SubSheet>
 

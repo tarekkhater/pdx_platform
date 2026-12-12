@@ -14,7 +14,7 @@ const AboutPanel = ({ isOpen, onBack }) => {
     { icon: Mail, value: COMPANY.email, href: `mailto:${COMPANY.email}` },
     { icon: Phone, value: COMPANY.phone, href: `tel:${String(COMPANY.phone || '').replace(/\s/g, '')}` },
     { icon: Globe, value: COMPANY.website, href: COMPANY.websiteUrl },
-  ];
+  ].filter((item) => item.value);
 
   return (
     <SubSheet isOpen={isOpen} onBack={onBack} title={t('settings.aboutUs')}>
@@ -44,9 +44,12 @@ const AboutPanel = ({ isOpen, onBack }) => {
         ))}
       </div>
 
+      {contacts.length > 0 && (
       <p className="px-1 pt-5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-content-faint">
         {t('about.contact')}
       </p>
+      )}
+      {contacts.length > 0 && (
       <div className="rounded-xl bg-surface-raised border border-hairline divide-y divide-hairline overflow-hidden">
         {contacts.map(({ icon: Icon, value, href }) => {
           const content = (
@@ -71,6 +74,7 @@ const AboutPanel = ({ isOpen, onBack }) => {
           );
         })}
       </div>
+      )}
 
       <div className="flex items-start gap-2 mt-5 rounded-xl bg-yellow-500/10 border border-yellow-500/20 p-3 text-[11.5px] leading-relaxed text-yellow-700 dark:text-yellow-300">
         <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -78,7 +82,7 @@ const AboutPanel = ({ isOpen, onBack }) => {
       </div>
 
       <p className="px-1 pt-4 text-center text-[11px] text-content-faint">
-        {COMPANY.legalName} · {COMPANY.registration}
+        {[COMPANY.legalName, COMPANY.registration].filter(Boolean).join(' · ')}
       </p>
     </SubSheet>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchLegalContent } from '@/services/legal.service';
+import { BRAND } from '@/config/brand';
 import { ABOUT, COMPANY, LEGAL_DOCUMENTS } from '@/data/legalContent';
 import { AGREEMENTS, ADDITIONAL_DOCUMENTS } from '@/data/clientDocuments';
 
@@ -59,10 +60,14 @@ const FALLBACK = {
 
 const fromServer = (data) => {
   if (!data) return null;
-  const company = { ...COMPANY, ...Object.fromEntries(Object.entries(data.company || {}).filter(([, v]) => v)) };
+  // Wafra keeps the company copy compiled into this build. The legal endpoint is
+  // shared, and a Bein payload must not replace the Wafra name or footer.
+  const company = BRAND.key === 'wafra'
+    ? COMPANY
+    : { ...COMPANY, ...Object.fromEntries(Object.entries(data.company || {}).filter(([, v]) => v)) };
   return {
     company,
-    about: data.about ? fill({ ...ABOUT, ...data.about }, company) : ABOUT,
+    about: BRAND.key === 'wafra' || !data.about ? ABOUT : fill({ ...ABOUT, ...data.about }, company),
     legal: (data.legal || []).map((r) => toDoc(r, company)),
     // agreements carry the signing logic by id: keep the code's list and only take the server text
     agreements: AGREEMENTS.map((base) => {

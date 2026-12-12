@@ -43,19 +43,21 @@ printf '%s\n' "${webroot}"
 EOS
 }
 
-tar -C dist -cf /tmp/pdx-dist.tar .
-ssh "${ssh_opts[@]}" "${target}" "mkdir -p /tmp/pdx-deploy && chmod 700 /tmp/pdx-deploy"
-scp "${ssh_opts[@]}" /tmp/pdx-dist.tar .github/scripts/apply-dist.sh "${target}:/tmp/pdx-deploy/"
+slug=$(printf '%s' "${DEPLOY_DOMAINS}" | tr ' .' '__' | cut -c1-40)
+tar -C dist -cf "/tmp/pdx-dist-${slug}.tar" .
+ssh "${ssh_opts[@]}" "${target}" "mkdir -p /tmp/pdx-deploy-${slug} && chmod 700 /tmp/pdx-deploy-${slug}"
+scp "${ssh_opts[@]}" "/tmp/pdx-dist-${slug}.tar" .github/scripts/apply-dist.sh "${target}:/tmp/pdx-deploy-${slug}/"
 
 found=0
 for domain in ${DEPLOY_DOMAINS}; do
   webroot=$(discover "${domain}")
   echo "${domain} -> ${webroot}"
-  ssh "${ssh_opts[@]}" "${target}" "bash /tmp/pdx-deploy/apply-dist.sh $(printf '%q' "${webroot}") /tmp/pdx-deploy/pdx-dist.tar"
+  ssh "${ssh_opts[@]}" "${target}" "bash /tmp/pdx-deploy-${slug}/apply-dist.sh $(printf '%q' "${webroot}") /tmp/pdx-deploy-${slug}/pdx-dist-${slug}.tar"
   found=1
 done
 
-ssh "${ssh_opts[@]}" "${target}" "rm -rf /tmp/pdx-deploy"
+ssh "${ssh_opts[@]}" "${target}" "rm -rf /tmp/pdx-deploy-${slug}"
+rm -f "/tmp/pdx-dist-${slug}.tar"
 if [ "${found}" -ne 1 ]; then
   echo "DEPLOY_DOMAINS is empty" >&2
   exit 1

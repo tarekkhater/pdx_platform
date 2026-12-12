@@ -1,17 +1,30 @@
 /**
- * Single source of truth for the broker's identity.
+ * Identity of the broker this build is shipping.
  *
- * Change `name` here and it propagates everywhere: the header, the account
- * sheet, the settings screens, the legal documents and the browser tab title.
- * Every translated string refers to the brand as `{{brand}}`, which i18next
- * fills from this value — so a rebrand never means editing the locale files.
+ * `VITE_BRAND` is set at build time (bein by default, wafra for the second
+ * site). Every translated string refers to the broker as `{{brand}}`, which
+ * i18next fills from `name`, so the locale files stay shared.
  */
-export const BRAND = {
-  name: 'Bein Markets',
-  legalName: 'Bein Markets Ltd.',
-  tagline: 'Advanced Multi-Asset Trading Platform',
-  mark: '/logo-mark.svg',
+const PROFILES = {
+  bein: {
+    key: 'bein',
+    name: 'Bein Markets',
+    legalName: 'Bein Markets Ltd.',
+    tagline: 'Advanced Multi-Asset Trading Platform',
+    mark: '/logo-mark.svg',
+  },
+  wafra: {
+    key: 'wafra',
+    name: 'Wafra',
+    legalName: 'Wafra International Investment Co.',
+    tagline: 'Advanced Multi-Asset Trading Platform',
+    mark: '/wafra-logo.png',
+  },
 };
+
+const key = String(import.meta.env.VITE_BRAND || 'bein').toLowerCase();
+
+export const BRAND = PROFILES[key] || PROFILES.bein;
 
 /**
  * Account types the platform issues. `label` is what the badge prints and
