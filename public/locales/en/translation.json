@@ -630,7 +630,7 @@
     "codeSentTitle": "Code sent",
     "codeSentDesc": "A new code is on its way to {{email}}.",
     "forgotTitle": "Reset your password",
-    "forgotSubtitle": "Enter your email and we will send you a code.",
+    "forgotSubtitle": "Enter your email and we will send you a link to reset your password.",
     "sendCode": "Send code",
     "backToLogin": "Back to log in",
     "resetTitle": "Reset your password",
@@ -641,7 +641,15 @@
     "changePassword": "Change password",
     "continue": "Continue",
     "passwordChangedTitle": "Password changed",
-    "passwordChangedDesc": "Log in with your new password."
+    "passwordChangedDesc": "Log in with your new password.",
+    "sendLink": "Send reset link",
+    "linkSentTitle": "Check your email",
+    "linkSentDesc": "If an account exists for {{email}}, we sent a link to reset your password. It works once and expires in 30 minutes.",
+    "linkSentHint": "No email? Check your spam folder or send the link again.",
+    "sendAgain": "Send again",
+    "resetLinkInvalid": "This reset link is not complete. Please ask for a new one.",
+    "requestNewLink": "Ask for a new link",
+    "passwordRules": "At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol (@$!%*?&)."
   },
   "notFound": {
     "title": "Page not found",

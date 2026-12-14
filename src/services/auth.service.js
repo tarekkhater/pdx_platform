@@ -88,31 +88,22 @@ export const requestPasswordReset = async ({ email }) => {
   }
 };
 
-export const checkResetCode = async ({ email, code }) => {
+/**
+ * Last step of the emailed one-time link: the email and token come from the
+ * link itself. The server answers the same way for a wrong, used or expired
+ * link, so nothing here can tell which accounts exist.
+ */
+export const resetPasswordWithLink = async ({ email, token, password, confirmPassword }) => {
   try {
-    const data = unwrap(await api.post('/users/Auth/forget/password/check/code', { email, code }));
-    /**
-     * This step returns the token that authorises the change that follows.
-     * In the previous app this call was never made — the verify screen faked
-     * it with a timer — so the reset that came after it had nothing to
-     * authenticate with and the whole flow was broken in production.
-     */
-    if (data.token) writeToken(data.token);
-    return { ok: true, token: data.token ?? null };
-  } catch (error) {
-    return { ok: false, message: apiErrorMessage(error, 'That code is not valid.') };
-  }
-};
-
-export const changePasswordWithCode = async ({ password, confirmPassword }) => {
-  try {
-    await api.post('/users/Auth/forget/password/change', {
+    await api.post('/users/Auth/forget/password/reset', {
+      email,
+      token,
       password,
       confirm_password: confirmPassword,
     });
     return { ok: true };
   } catch (error) {
-    return { ok: false, message: apiErrorMessage(error, 'Could not change the password.') };
+    return { ok: false, message: apiErrorMessage(error, 'This reset link is invalid or has expired.') };
   }
 };
 

@@ -623,7 +623,7 @@
     "codeSentTitle": "Kód odeslán",
     "codeSentDesc": "Nový kód je na cestě na {{email}}.",
     "forgotTitle": "Obnovit heslo",
-    "forgotSubtitle": "Zadejte svůj e-mail a pošleme vám kód.",
+    "forgotSubtitle": "Zadejte svůj e-mail a pošleme vám odkaz pro obnovení hesla.",
     "sendCode": "Poslat kód",
     "backToLogin": "Zpět na přihlášení",
     "resetTitle": "Obnovit heslo",
@@ -634,7 +634,15 @@
     "changePassword": "Změnit heslo",
     "continue": "Pokračovat",
     "passwordChangedTitle": "Heslo změněno",
-    "passwordChangedDesc": "Přihlaste se novým heslem."
+    "passwordChangedDesc": "Přihlaste se novým heslem.",
+    "sendLink": "Poslat odkaz",
+    "linkSentTitle": "Zkontrolujte svůj e-mail",
+    "linkSentDesc": "Pokud pro {{email}} existuje účet, poslali jsme odkaz pro obnovení hesla. Funguje jednou a platí 30 minut.",
+    "linkSentHint": "Žádný e-mail? Zkontrolujte spam nebo odkaz pošlete znovu.",
+    "sendAgain": "Poslat znovu",
+    "resetLinkInvalid": "Tento odkaz není úplný. Požádejte prosím o nový.",
+    "requestNewLink": "Požádat o nový odkaz",
+    "passwordRules": "Alespoň 8 znaků, velké a malé písmeno, číslo a symbol (@$!%*?&)."
   },
   "notFound": {
     "title": "Stránka nenalezena",

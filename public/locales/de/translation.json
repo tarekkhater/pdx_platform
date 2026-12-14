@@ -621,7 +621,7 @@
     "codeSentTitle": "Code gesendet",
     "codeSentDesc": "Ein neuer Code ist an {{email}} unterwegs.",
     "forgotTitle": "Passwort zurücksetzen",
-    "forgotSubtitle": "Geben Sie Ihre E-Mail ein und wir senden Ihnen einen Code.",
+    "forgotSubtitle": "Geben Sie Ihre E-Mail ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts.",
     "sendCode": "Code senden",
     "backToLogin": "Zurück zur Anmeldung",
     "resetTitle": "Passwort zurücksetzen",
@@ -632,7 +632,15 @@
     "changePassword": "Passwort ändern",
     "continue": "Weiter",
     "passwordChangedTitle": "Passwort geändert",
-    "passwordChangedDesc": "Melden Sie sich mit Ihrem neuen Passwort an."
+    "passwordChangedDesc": "Melden Sie sich mit Ihrem neuen Passwort an.",
+    "sendLink": "Link senden",
+    "linkSentTitle": "Prüfen Sie Ihre E-Mails",
+    "linkSentDesc": "Wenn ein Konto für {{email}} existiert, haben wir einen Link zum Zurücksetzen gesendet. Er funktioniert einmal und läuft nach 30 Minuten ab.",
+    "linkSentHint": "Keine E-Mail? Prüfen Sie den Spam-Ordner oder senden Sie den Link erneut.",
+    "sendAgain": "Erneut senden",
+    "resetLinkInvalid": "Dieser Link ist unvollständig. Bitte fordern Sie einen neuen an.",
+    "requestNewLink": "Neuen Link anfordern",
+    "passwordRules": "Mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen (@$!%*?&)."
   },
   "notFound": {
     "title": "Seite nicht gefunden",

@@ -621,7 +621,7 @@
     "codeSentTitle": "Kód elküldve",
     "codeSentDesc": "Új kód érkezik a(z) {{email}} címre.",
     "forgotTitle": "Jelszó visszaállítása",
-    "forgotSubtitle": "Adja meg az e-mail-címét, és küldünk egy kódot.",
+    "forgotSubtitle": "Adja meg az e-mail-címét, és küldünk egy linket a jelszó visszaállításához.",
     "sendCode": "Kód küldése",
     "backToLogin": "Vissza a bejelentkezéshez",
     "resetTitle": "Jelszó visszaállítása",
@@ -632,7 +632,15 @@
     "changePassword": "Jelszó módosítása",
     "continue": "Tovább",
     "passwordChangedTitle": "A jelszó megváltozott",
-    "passwordChangedDesc": "Jelentkezzen be az új jelszavával."
+    "passwordChangedDesc": "Jelentkezzen be az új jelszavával.",
+    "sendLink": "Link küldése",
+    "linkSentTitle": "Nézze meg az e-mailjeit",
+    "linkSentDesc": "Ha létezik fiók ehhez: {{email}}, elküldtük a visszaállító linket. Egyszer használható, és 30 perc után lejár.",
+    "linkSentHint": "Nem kapott e-mailt? Nézze meg a spam mappát, vagy küldje el újra.",
+    "sendAgain": "Újraküldés",
+    "resetLinkInvalid": "Ez a link nem teljes. Kérjen újat.",
+    "requestNewLink": "Új link kérése",
+    "passwordRules": "Legalább 8 karakter, kis- és nagybetű, szám és szimbólum (@$!%*?&)."
   },
   "notFound": {
     "title": "Az oldal nem található",
